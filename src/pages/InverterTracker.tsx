@@ -1,12 +1,14 @@
 import { useState } from 'react';
-import { Battery, Activity, Zap, Timer } from 'lucide-react';
-import { motion } from 'motion/react';
+import { Battery, Activity, Zap, Timer, X, Wifi, ShieldCheck } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
 export default function InverterTracker() {
   const [capacityKVA, setCapacityKVA] = useState(3.5);
   const [batteryVoltage, setBatteryVoltage] = useState(24);
   const [batteryAH, setBatteryAH] = useState(220);
   const [loadWattage, setLoadWattage] = useState(800); 
+  const [showIntegrationModal, setShowIntegrationModal] = useState(false);
+  const [integrationProvider, setIntegrationProvider] = useState('solarman');
 
   // Basic calculation:
   // Wh = Voltage * AH (total battery capacity)
@@ -30,6 +32,26 @@ export default function InverterTracker() {
           <div className="bg-gradient-to-br from-[#1a1e26] to-[#0d1117] shadow-xl border border-white/10 rounded-2xl p-6">
             <h2 className="text-lg font-semibold text-white mb-6">Setup Parameters</h2>
             
+            <div className="mb-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/20">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-blue-400" />
+                  <span className="text-sm font-semibold text-blue-100">Smart Inverter Sync</span>
+                </div>
+                <span className="text-[10px] uppercase tracking-wider bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded-full">Pro Feature</span>
+              </div>
+              <p className="text-xs text-gray-400 mb-3 leading-relaxed">
+                Connect your cloud-enabled inverter (Victron, Solarman, Growatt, etc.) or Home Assistant to pull real-time telemetry, battery health, and live loads directly into the tracker.
+              </p>
+              <button 
+                onClick={() => setShowIntegrationModal(true)}
+                className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-2"
+              >
+                <Zap className="w-3 h-3" />
+                Configure IoT Connection
+              </button>
+            </div>
+
             <div className="space-y-5 flex flex-col">
               <div>
                 <label className="text-sm font-medium text-gray-400 mb-1.5 block">Inverter Capacity (kVA)</label>
@@ -145,6 +167,94 @@ export default function InverterTracker() {
           </div>
         </div>
       </div>
+
+      {/* Integration Modal */}
+      <AnimatePresence>
+        {showIntegrationModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowIntegrationModal(false)}
+            />
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="bg-[#1a1e26] border border-white/10 rounded-2xl w-full max-w-lg relative z-10 overflow-hidden shadow-2xl"
+            >
+              <div className="flex items-center justify-between p-5 border-b border-white/10">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                  <Wifi className="w-5 h-5 text-blue-400" />
+                  Hardware Integration
+                </h3>
+                <button 
+                  onClick={() => setShowIntegrationModal(false)}
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="p-6">
+                <div className="mb-6">
+                  <label className="text-sm font-medium text-gray-300 mb-2 block">Select Cloud Provider / Platform</label>
+                  <select 
+                    value={integrationProvider}
+                    onChange={(e) => setIntegrationProvider(e.target.value)}
+                    className="w-full bg-black/20 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500/50 transition-colors"
+                  >
+                    <option value="solarman">Solarman Smart API (Deye, Solis, etc.)</option>
+                    <option value="victron">Victron VRM Portal</option>
+                    <option value="growatt">Growatt ShinePhone API</option>
+                    <option value="homeassistant">Home Assistant (Local REST API)</option>
+                    <option value="mqtt">Generic MQTT Broker (Local/Remote)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-4">
+                  {integrationProvider === 'homeassistant' || integrationProvider === 'mqtt' ? (
+                    <>
+                      <div>
+                        <label className="text-sm font-medium text-gray-400 mb-1 block">Local IP / URL</label>
+                        <input type="text" placeholder="e.g., http://192.168.1.100:8123" className="w-full bg-black/20 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500/50 transition-colors" />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-400 mb-1 block">Long-Lived Access Token</label>
+                        <input type="password" placeholder="ey..." className="w-full bg-black/20 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500/50 transition-colors" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div>
+                        <label className="text-sm font-medium text-gray-400 mb-1 block">App / API Key</label>
+                        <input type="password" placeholder="Enter API Key from vendor portal" className="w-full bg-black/20 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500/50 transition-colors" />
+                      </div>
+                      <div>
+                        <label className="text-sm font-medium text-gray-400 mb-1 block">App Secret (if applicable)</label>
+                        <input type="password" placeholder="Enter Secret" className="w-full bg-black/20 border border-white/10 text-white rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500/50 transition-colors" />
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                <div className="mt-8 bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 flex gap-3">
+                  <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0" />
+                  <p className="text-xs text-blue-200 leading-relaxed">
+                    Connecting your physical hardware requires valid API credentials from your manufacturer's cloud portal or your local smart hub. Data is fetched securely and processed locally to update the tracker parameters automatically.
+                  </p>
+                </div>
+
+                <button className="w-full mt-6 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3.5 px-4 rounded-xl transition-colors">
+                  Test Connection & Sync
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

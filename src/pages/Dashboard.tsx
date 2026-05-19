@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { auth, db } from '../lib/firebase';
 import { collection, query, getDocs } from 'firebase/firestore';
-import { Zap, Battery, Fuel, ArrowUpRight } from 'lucide-react';
+import { Zap, Battery, Fuel, ArrowUpRight, Lightbulb } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { motion } from 'motion/react';
 

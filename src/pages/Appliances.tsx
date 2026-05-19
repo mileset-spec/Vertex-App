@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { auth, db, OperationType, handleFirestoreError } from '../lib/firebase';
 import { collection, query, getDocs, addDoc, deleteDoc, doc } from 'firebase/firestore';
 import { Cpu, Plus, Trash2, Zap } from 'lucide-react';

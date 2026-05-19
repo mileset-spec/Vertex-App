@@ -32,7 +32,7 @@ export default function Layout() {
       <header className="flex justify-between items-center mb-6 relative z-10 w-full max-w-6xl mx-auto md:px-4">
         <div>
           <h1 className="text-xl md:text-2xl font-bold tracking-tight text-[#00f2ff]">
-            VORTIX<span className="text-[#00ff88]">ENERGY</span>
+            VORTIX <span className="text-[#00ff88]">ENERGY</span>
           </h1>
           <p className="text-[10px] md:text-xs text-gray-400 uppercase tracking-widest hidden sm:block">Smart Electricity & Generator Cost Tracker</p>
         </div>
