@@ -1,0 +1,134 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUser(data, action) {
+      let isCreate = action == 'create';
+      let keys = data.keys();
+      let hasRequiredKeys = isCreate ? keys.hasAll(['fullName', 'email', 'createdAt', 'updatedAt']) : true;
+      let validTypes = 
+        (!('fullName' in data) || (data.fullName is string && data.fullName.size() <= 100)) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 20)) &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+      return hasRequiredKeys && validTypes;
+    }
+
+    function isValidUserSettings(data, action) {
+      let isCreate = action == 'create';
+      let keys = data.keys();
+      let hasRequiredKeys = isCreate ? keys.hasAll(['userId', 'providerName', 'tariffRate', 'createdAt', 'updatedAt']) : true;
+      let validTypes = 
+        (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid)) &&
+        (!('providerName' in data) || (data.providerName is string && data.providerName.size() <= 100)) &&
+        (!('tariffRate' in data) || data.tariffRate is number) &&
+        (!('theme' in data) || (data.theme is string && data.theme.size() <= 10)) &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+      return hasRequiredKeys && validTypes;
+    }
+
+    function isValidAppliance(data, action) {
+      let isCreate = action == 'create';
+      let keys = data.keys();
+      let hasRequiredKeys = isCreate ? keys.hasAll(['userId', 'name', 'wattage', 'quantity', 'hoursUsedDaily', 'createdAt', 'updatedAt']) : true;
+      let validTypes = 
+        (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid)) &&
+        (!('name' in data) || (data.name is string && data.name.size() <= 100)) &&
+        (!('wattage' in data) || data.wattage is number) &&
+        (!('quantity' in data) || data.quantity is number) &&
+        (!('hoursUsedDaily' in data) || data.hoursUsedDaily is number) &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+      return hasRequiredKeys && validTypes;
+    }
+
+    function isValidGeneratorLog(data, action) {
+      let isCreate = action == 'create';
+      let keys = data.keys();
+      let hasRequiredKeys = isCreate ? keys.hasAll(['userId', 'generatorType', 'fuelCapacity', 'fuelPrice', 'dailyUsageHours', 'createdAt', 'updatedAt']) : true;
+      let validTypes = 
+        (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid)) &&
+        (!('generatorType' in data) || (data.generatorType is string && data.generatorType.size() <= 100)) &&
+        (!('fuelCapacity' in data) || data.fuelCapacity is number) &&
+        (!('fuelPrice' in data) || data.fuelPrice is number) &&
+        (!('dailyUsageHours' in data) || data.dailyUsageHours is number) &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+      return hasRequiredKeys && validTypes;
+    }
+
+    function isValidInverterLog(data, action) {
+      let isCreate = action == 'create';
+      let keys = data.keys();
+      let hasRequiredKeys = isCreate ? keys.hasAll(['userId', 'capacity', 'batteryVoltage', 'batteryRating', 'createdAt', 'updatedAt']) : true;
+      let validTypes = 
+        (!('userId' in data) || (data.userId is string && data.userId == request.auth.uid)) &&
+        (!('capacity' in data) || data.capacity is number) &&
+        (!('batteryVoltage' in data) || data.batteryVoltage is number) &&
+        (!('batteryRating' in data) || data.batteryRating is number) &&
+        (!('createdAt' in data) || data.createdAt == request.time) &&
+        (!('updatedAt' in data) || data.updatedAt == request.time);
+      return hasRequiredKeys && validTypes;
+    }
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUser(incoming(), 'create') && incoming().keys().size() == 4;
+      allow update: if isOwner(userId) && isValidId(userId) && isValidUser(incoming(), 'update') && incoming().diff(existing()).affectedKeys().hasAny(['fullName', 'phone', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /settings/{settingId} {
+        allow read: if isOwner(userId) && isValidId(userId) && isValidId(settingId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(settingId) && isValidUserSettings(incoming(), 'create') && incoming().keys().size() >= 5;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(settingId) && isValidUserSettings(incoming(), 'update') && incoming().diff(existing()).affectedKeys().hasAny(['providerName', 'tariffRate', 'theme', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(settingId);
+      }
+
+      match /appliances/{applianceId} {
+        allow read: if isOwner(userId) && isValidId(userId) && isValidId(applianceId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(applianceId) && isValidAppliance(incoming(), 'create') && incoming().keys().size() == 7;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(applianceId) && isValidAppliance(incoming(), 'update') && incoming().diff(existing()).affectedKeys().hasAny(['name', 'wattage', 'quantity', 'hoursUsedDaily', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(applianceId);
+      }
+
+      match /generators/{generatorId} {
+        allow read: if isOwner(userId) && isValidId(userId) && isValidId(generatorId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(generatorId) && isValidGeneratorLog(incoming(), 'create') && incoming().keys().size() == 7;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(generatorId) && isValidGeneratorLog(incoming(), 'update') && incoming().diff(existing()).affectedKeys().hasAny(['generatorType', 'fuelCapacity', 'fuelPrice', 'dailyUsageHours', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(generatorId);
+      }
+
+      match /inverters/{inverterId} {
+        allow read: if isOwner(userId) && isValidId(userId) && isValidId(inverterId);
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(inverterId) && isValidInverterLog(incoming(), 'create') && incoming().keys().size() == 6;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(inverterId) && isValidInverterLog(incoming(), 'update') && incoming().diff(existing()).affectedKeys().hasAny(['capacity', 'batteryVoltage', 'batteryRating', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(inverterId);
+      }
+    }
+  }
+}

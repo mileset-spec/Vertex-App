@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile with personal information",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["fullName", "email", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "User configuration, including electricity provider",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "providerName": { "type": "string" },
+        "tariffRate": { "type": "number" },
+        "theme": { "type": "string", "enum": ["dark", "light", "system"] },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "providerName", "tariffRate", "createdAt", "updatedAt"]
+    },
+    "Appliance": {
+      "title": "Appliance",
+      "description": "An appliance to track electricity usage",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "wattage": { "type": "number" },
+        "quantity": { "type": "number" },
+        "hoursUsedDaily": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "name", "wattage", "quantity", "hoursUsedDaily", "createdAt", "updatedAt"]
+    },
+    "GeneratorLog": {
+      "title": "Generator Log",
+      "description": "Generator usage and specifications setup",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "generatorType": { "type": "string" },
+        "fuelCapacity": { "type": "number" },
+        "fuelPrice": { "type": "number" },
+        "dailyUsageHours": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "generatorType", "fuelCapacity", "fuelPrice", "dailyUsageHours", "createdAt", "updatedAt"]
+    },
+    "InverterLog": {
+      "title": "Inverter Log",
+      "description": "Inverter setup and status",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "capacity": { "type": "number" },
+        "batteryVoltage": { "type": "number" },
+        "batteryRating": { "type": "number" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "capacity", "batteryVoltage", "batteryRating", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "User" },
+      "description": "Core user profile data containing PII."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "UserSettings" },
+      "description": "User preferences and provider settings."
+    },
+    "/users/{userId}/appliances/{applianceId}": {
+      "schema": { "$ref": "Appliance" },
+      "description": "User appliances."
+    },
+    "/users/{userId}/generators/{generatorId}": {
+      "schema": { "$ref": "GeneratorLog" },
+      "description": "User generator configs."
+    },
+    "/users/{userId}/inverters/{inverterId}": {
+      "schema": { "$ref": "InverterLog" },
+      "description": "User inverter configs."
+    }
+  }
+}
